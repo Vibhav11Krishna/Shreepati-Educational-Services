@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import Footer from "../../mobile/components/Footer";
 import Navbar from "../../mobile/components/Navbar";
 import processImg from "../../assets/Accreditation.png";
@@ -20,823 +21,1515 @@ import {
   FaTools,
   FaFileAlt,
   FaCertificate,
+  FaArrowRight,
+  FaCalendarAlt,
+  FaClipboardCheck,
 } from "react-icons/fa";
+
+const accreditationServiceSchema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Institutional Accreditation & Quality Assurance Assistance",
+  provider: {
+    "@type": "Organization",
+    name: "Shreepati Educational Services",
+  },
+  areaServed: ["Bihar", "India"],
+  serviceType:
+    "Accreditation readiness and standards assessment, SSR and AQAR documentation preparation, gap analysis and compliance support, accrediting authority coordination, and renewal assistance",
+};
 
 const steps = [
   {
-    icon: <FaChalkboardTeacher size={40} />,
+    key: "assessment",
+    icon: <FaChalkboardTeacher size={24} />,
     title: "Eligibility & Standards Assessment",
+    tag: "Stage 01 · Readiness",
+    color: "#FF6600",
+    cardBg: "linear-gradient(155deg, #fff6ee 0%, #ffe6d0 100%)",
     description:
-      "Evaluate the institution’s readiness for accreditation by reviewing infrastructure, faculty, and academic quality.",
+      "Review institutional readiness across infrastructure, faculty qualifications, governance, and academic processes.",
+    deliverable: "Readiness & Criterion Audit",
   },
   {
-    icon: <FaLightbulb size={40} />,
+    key: "documentation",
+    icon: <FaFileAlt size={24} />,
     title: "Documentation & Evidence Preparation",
+    tag: "Stage 02 · Evidence",
+    color: "#E09600",
+    cardBg: "linear-gradient(155deg, #fffaf0 0%, #ffedc4 100%)",
     description:
-      "Prepare reports, records, and supporting documents required by accrediting bodies.",
+      "Organize reports, data tables, and supporting evidence required by accrediting and quality frameworks.",
+    deliverable: "Structured Evidence File",
   },
   {
-    icon: <FaUniversity size={40} />,
+    key: "gap-analysis",
+    icon: <FaLightbulb size={24} />,
     title: "Gap Analysis & Compliance Support",
+    tag: "Stage 03 · Alignment",
+    color: "#D32F2F",
+    cardBg: "linear-gradient(155deg, #fff2f2 0%, #ffd8d8 100%)",
     description:
-      "Identify areas that need improvement and help institutions meet accreditation criteria.",
+      "Identify documentation or operational gaps early and guide practical improvements before submission.",
+    deliverable: "Gap Closure Action Plan",
   },
   {
-    icon: <FaChalkboardTeacher size={40} />,
+    key: "liaison",
+    icon: <FaUniversity size={24} />,
     title: "Liaison with Accrediting Bodies",
+    tag: "Stage 04 · Coordination",
+    color: "#FF6600",
+    cardBg: "linear-gradient(155deg, #fff5ec 0%, #ffe3ca 100%)",
     description:
-      "Coordinate with accreditation authorities for inspections, clarifications, and approvals.",
+      "Support coordination during clarification cycles, data verification, and peer-team or inspection visits.",
+    deliverable: "Inspection & Query Readiness",
   },
-   {
-    icon: <FaChalkboardTeacher size={40} />,
+  {
+    key: "renewal",
+    icon: <FaCertificate size={24} />,
     title: "Follow-up & Renewal Assistance",
+    tag: "Stage 05 · Continuity",
+    color: "#E09600",
+    cardBg: "linear-gradient(155deg, #fffaf0 0%, #ffedc4 100%)",
     description:
-      "Support institutions in maintaining accreditation and completing periodic renewals.",
+      "Help institutions maintain ongoing quality records and prepare timely periodic renewals.",
+    deliverable: "Annual & Renewal Tracker",
+  },
+];
+
+const accreditationFrameworks = [
+  {
+    name: "NAAC",
+    label: "Assessment & Accreditation",
+    logo: naacLogo,
+    alt: "NAAC assessment and accreditation emblem",
+  },
+  {
+    name: "NABH",
+    label: "Healthcare & Hospital Standards",
+    logo: ugcLogo,
+    alt: "NABH quality standards emblem",
+  },
+  {
+    name: "NBA",
+    label: "Program & Technical Accreditation",
+    logo: aicteLogo,
+    alt: "NBA program accreditation emblem",
+  },
+  {
+    name: "Board & Affiliation",
+    label: "School & Academic Standards",
+    logo: cbseLogo,
+    alt: "School board and academic standards emblem",
+  },
+  {
+    name: "NIRF & Ranking",
+    label: "Institutional Data & Metrics",
+    logo: stateBoardLogo,
+    alt: "NIRF institutional ranking and data emblem",
   },
 ];
 
 const benefits = [
   {
-    icon: <FaCheckCircle size={30} />,
+    icon: <FaCheckCircle size={22} />,
     title: "Expert Accreditation Guidance",
+    color: "#FF6600",
+    cardBg: "linear-gradient(155deg, #fff6ee 0%, #ffe6d0 100%)",
     description:
-      "Years of experience helping institutions achieve national and international accreditation.",
+      "Structured guidance helping institutions align records and workflows with recognized quality standards.",
   },
   {
-    icon: <FaCheckCircle size={30} />,
+    icon: <FaCheckCircle size={22} />,
     title: "Step-by-Step Support",
+    color: "#D32F2F",
+    cardBg: "linear-gradient(155deg, #fff2f2 0%, #ffd8d8 100%)",
     description:
-      "End-to-end assistance from initial assessment to final accreditation.",
+      "End-to-end assistance from initial readiness review through submission, queries, and follow-ups.",
   },
   {
-    icon: <FaCheckCircle size={30} />,
+    icon: <FaCheckCircle size={22} />,
     title: "Trusted Network",
+    color: "#E09600",
+    cardBg: "linear-gradient(155deg, #fffaf0 0%, #ffedc4 100%)",
     description:
-      "Strong connections with accrediting agencies, boards, and universities.",
+      "Familiarity with institutional reporting formats, academic boards, and quality review expectations.",
   },
   {
-    icon: <FaCheckCircle size={30} />,
+    icon: <FaCheckCircle size={22} />,
     title: "Compliance & Quality Assurance",
+    color: "#FF6600",
+    cardBg: "linear-gradient(155deg, #fff5ec 0%, #ffe3ca 100%)",
     description:
-      "Ensure all standards are met accurately, avoiding delays or rejections ",
+      "Careful verification of data and evidence to reduce avoidable omissions or resubmission delays.",
   },
-   {
-    icon: <FaCheckCircle size={30} />,
+  {
+    icon: <FaCheckCircle size={22} />,
     title: "Sustainable Institutional Growth",
+    color: "#D32F2F",
+    cardBg: "linear-gradient(155deg, #fff2f2 0%, #ffd8d8 100%)",
     description:
-      "Accreditation becomes a foundation for long-term recognition and credibility. ",
+      "Clearer internal documentation supports long-term academic credibility and institutional planning.",
   },
 ];
+
 const documentChecklist = [
-  { title: "SSR Report", detail: "Self-study data for NAAC/NBA" },
-  { title: "AQAR Files", detail: "Annual quality assurance records" },
-  { title: "Research List", detail: "Faculty journal publications/books" },
-  { title: "Progression Data", detail: "Student placement/higher study logs" },
-  { title: "ICT Proofs", detail: " Evidence of smart classrooms and labs" },
-  { title: "Feedback Logs", detail: "Surveys from students and alumni" },
+  { title: "SSR Report", detail: "Self-study report data and criterion summaries" },
+  { title: "AQAR Files", detail: "Annual quality assurance records and reports" },
+  { title: "Research List", detail: "Faculty publications, books, and academic output" },
+  { title: "Progression Data", detail: "Student placement, higher study, and outcome logs" },
+  { title: "ICT Proofs", detail: "Records of digital classrooms, labs, and campus tools" },
+  { title: "Feedback Logs", detail: "Structured feedback from students, faculty, and alumni" },
 ];
+
+const inspectionReadinessPoints = [
+  "Keep metric figures consistent across institutional profile data, self-study reports, and annexures",
+  "Map every claim or metric to dated supporting files, attendance/event logs, or official approvals",
+  "Assign clear department owners for academic, research, infrastructure, and student progression records",
+  "Maintain a rolling calendar for annual quality updates and upcoming renewal cycles",
+];
+
 const outcomes = [
   {
-    icon: <FaChalkboardTeacher size={40} />,
+    icon: <FaChalkboardTeacher size={24} />,
     title: "Recognized Quality Institution",
+    detail: "Clear alignment with formal quality benchmarks.",
+    color: "#FF6600",
+    cardBg: "linear-gradient(155deg, #fff6ee 0%, #ffe6d0 100%)",
   },
   {
-    icon: <FaGraduationCap size={40} />,
+    icon: <FaGraduationCap size={24} />,
     title: "Enhanced Credibility",
+    detail: "Stronger trust among students, faculty, and partners.",
+    color: "#E09600",
+    cardBg: "linear-gradient(155deg, #fffaf0 0%, #ffedc4 100%)",
   },
   {
-    icon: <FaTools size={40} />,
+    icon: <FaTools size={24} />,
     title: "Operational Excellence",
+    detail: "Better-organized academic and administrative records.",
+    color: "#D32F2F",
+    cardBg: "linear-gradient(155deg, #fff2f2 0%, #ffd8d8 100%)",
   },
   {
-    icon: <FaCertificate size={40} />,
+    icon: <FaCertificate size={24} />,
     title: "Sustainable Growth & Expansion",
+    detail: "A repeatable quality habit for future milestones.",
+    color: "#FF6600",
+    cardBg: "linear-gradient(155deg, #fff5ec 0%, #ffe3ca 100%)",
   },
 ];
+
 const blogs = [
   {
     image: blog1,
+    category: "Accreditation",
+    date: "Nov 11, 2026",
     title: "Importance of Accreditation",
     description:
-      "How national & international accreditation boosts credibility",
+      "Why quality accreditation matters for institutional credibility and academic standards.",
     link: "/blogs/blog25",
   },
   {
     image: blog2,
-    title: "Preparing of Accreditation",
+    category: "Accreditation",
+    date: "Nov 29, 2026",
+    title: "Preparing for Accreditation",
     description:
-      "SES ensures all documentation and compilance are ready for inspection",
+      "How organized documentation and gap checks help institutions prepare for review.",
     link: "/blogs/blog26",
   },
   {
     image: blog3,
+    category: "Accreditation",
+    date: "Dec 05, 2026",
     title: "Benefits of Accreditation",
     description:
-      "Increase reputation, student enrollement and institutional growth",
+      "How sustained quality practices support institutional trust and long-term growth.",
     link: "/blogs/blog27",
   },
 ];
+
 function Accreditation() {
-  const [loaded, setLoaded] = useState(false);
+  const sectionRef = useRef(null);
+  const [visibleMap, setVisibleMap] = useState({});
+  const [activeStage, setActiveStage] = useState("all");
 
   useEffect(() => {
-    setTimeout(() => setLoaded(true), 100);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const key = entry.target.getAttribute("data-rev");
+            if (key) {
+              setVisibleMap((prev) => ({ ...prev, [key]: true }));
+            }
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+
+    const targets = sectionRef.current?.querySelectorAll("[data-rev]");
+    targets?.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
   }, []);
 
+  const revCls = (key) => `ses-ac-reveal ${visibleMap[key] ? "is-open" : ""}`;
+
+  const visibleSteps =
+    activeStage === "all"
+      ? steps
+      : steps.filter((step) => step.key === activeStage);
+
   return (
-    <div style={{ background: "#fff4ea", fontFamily: "'Poppins', sans-serif" }}>
-      {/* Page Heading */}
-      <section style={{ padding: "80px 20px 40px", textAlign: "center" }}>
-        <h1
-          style={{
-            fontSize: "3.5rem",
-            fontWeight: "800",
-            marginBottom: "40px",
-            fontFamily: "'Orbitron', sans-serif",
-            background: "linear-gradient(90deg, #FF6600, #D32F2F)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            textAlign: "center",
-          }}
-        >
-          9. Accreditation Assistance
-        </h1>
-
-        {/* Intro Landscape Boxes */}
-        <div
-          style={{
-            maxWidth: "1100px",
-            margin: "40px auto 0",
-            display: "flex",
-            flexDirection: "column",
-            gap: "30px",
-          }}
-        >
-          {/* Landscape Box 1 */}
-          <div
-            className={`intro-landscape one ${loaded ? "visible" : ""}`}
-            style={{
-              background: "#fff",
-              padding: "45px",
-              borderRadius: "20px",
-              boxShadow: "0 18px 45px rgba(0,0,0,0.18)",
-              borderTop: "6px solid #FF6600",
-            }}
-          >
-            <p
-              style={{
-                fontSize: "1.35rem",
-                color: "#D32F2F",
-                lineHeight: "1.75",
-                margin: 0,
-              }}
-            >
-              Accreditation is a mark of quality and credibility for educational
-              institutions. It ensures that schools, colleges, and universities
-              meet national and international standards in academics,
-              infrastructure, faculty, and governance
-            </p>
-          </div>
-
-          {/* Landscape Box 2 */}
-          <div
-            className={`intro-landscape two ${loaded ? "visible" : ""}`}
-            style={{
-              background: "#fff",
-              padding: "45px",
-              borderRadius: "20px",
-              boxShadow: "0 18px 45px rgba(0,0,0,0.18)",
-              borderLeft: "6px solid #FF6600",
-            }}
-          >
-            <p
-              style={{
-                fontSize: "1.35rem",
-                color: "#D32F2F",
-                lineHeight: "1.75",
-                margin: 0,
-              }}
-            >
-              At Shreepati Educational Services, we assist institutions in
-              achieving accreditation from recognized authorities. Our team
-              provides step-by-step guidance, documentation support, and
-              compliance management to help institutions meet all standards and
-              receive formal recognition for excellence.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* What We Do */}
-      <section
-        style={{ padding: "60px 20px", maxWidth: "1200px", margin: "0 auto" }}
-      >
-        <h2
-          style={{
-            fontSize: "2.7rem",
-            fontWeight: "700",
-            textAlign: "center",
-            marginBottom: "50px",
-            fontFamily: "'Poppins', sans-serif",
-            background: "linear-gradient(90deg, #FF6600, #D32F2F)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-          }}
-        >
-          What We Do
-        </h2>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "30px",
-            justifyContent: "center",
-          }}
-        >
-          {steps.map((step, index) => (
-            <div
-              key={index}
-              className={`step-card ${loaded ? "visible" : ""}`}
-              style={{
-                flex: "1 1 280px",
-                background: "#fff",
-                color: "#D32F2F",
-                padding: "30px",
-                borderRadius: "15px",
-                textAlign: "center",
-                boxShadow: "0 15px 40px rgba(0,0,0,0.2)",
-                transition: "all 0.4s ease",
-                cursor: "pointer",
-                borderTop: "5px solid #FF6600",
-              }}
-            >
-              <div style={{ marginBottom: "20px", color: "#FF6600" }}>
-                {step.icon}
-              </div>
-              <h3
-                style={{
-                  fontSize: "1.4rem",
-                  fontWeight: "700",
-                  marginBottom: "12px",
-                }}
-              >
-                {step.title}
-              </h3>
-              <p
-                style={{
-                  fontSize: "1rem",
-                  lineHeight: "1.7",
-                  color: "#d32114",
-                }}
-              >
-                {step.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-{/* Affiliation Boards */}
-<section
-  style={{
-    padding: "60px 20px",
-    maxWidth: "1200px",
-    margin: "0 auto",
-    textAlign: "center",
-  }}
->
-  <h2
-    style={{
-      fontSize: "2.4rem",
-      fontWeight: "700",
-      marginBottom: "40px",
-      background: "linear-gradient(90deg, #FF6600, #D32F2F)",
-      WebkitBackgroundClip: "text",
-      WebkitTextFillColor: "transparent",
-    }}
-  >
-    Accreditation We Offer
-  </h2>
-
-  <div
-    style={{
-      background: "#fff",
-      padding: "35px",
-      borderRadius: "20px",
-      boxShadow: "0 18px 45px rgba(0,0,0,0.18)",
-      borderTop: "6px solid #FF6600",
-      display: "flex",
-      flexWrap: "wrap",
-      justifyContent: "center",
-      gap: "40px",
-    }}
-  >
-    {[naacLogo, ugcLogo, aicteLogo, cbseLogo, stateBoardLogo].map(
-      (logo, index) => (
-        <img
-          key={index}
-          src={logo}
-          alt="Affiliation Board Logo"
-          className="board-logo"
+    <div ref={sectionRef} className="ses-ac-page">
+      <Helmet>
+        <html lang="en" />
+        <title>
+          Accreditation Assistance &amp; Quality Assurance | Shreepati Educational Services
+        </title>
+        <meta
+          name="description"
+          content="Accreditation readiness assessment, SSR and AQAR documentation preparation, gap analysis, and renewal assistance by Shreepati Educational Services for schools, colleges, and institutions."
         />
-      )
-    )}
-  </div>
-</section>
-      {/* Why Choose SES */}
-      <section
-        style={{ padding: "60px 20px", maxWidth: "1200px", margin: "0 auto" }}
-      >
-        <h2
-          style={{
-            fontSize: "2.5rem",
-            fontWeight: "700",
-            textAlign: "center",
-            marginBottom: "50px",
-            fontFamily: "'Poppins', sans-serif",
-            background: "linear-gradient(90deg, #FF6600, #D32F2F)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-          }}
-        >
-          Why Choose SES
-        </h2>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "30px",
-            justifyContent: "center",
-          }}
-        >
-          {benefits.map((b, index) => (
-            <div
-              key={index}
-              className={`benefit-card ${loaded ? "visible" : ""}`}
-              style={{
-                flex: "1 1 300px",
-                background: "#fff",
-                color: "#D32F2F",
-                padding: "30px",
-                borderRadius: "15px",
-                textAlign: "center",
-                boxShadow: "0 15px 40px rgba(0,0,0,0.25)",
-                borderLeft: "5px solid #FF6600",
-              }}
-            >
-              <div style={{ marginBottom: "15px", color: "#FF6600" }}>
-                {b.icon}
-              </div>
-              <h3
-                style={{
-                  fontSize: "1.4rem",
-                  fontWeight: "700",
-                  marginBottom: "12px",
-                }}
-              >
-                {b.title}
-              </h3>
-              <p
-                style={{
-                  fontSize: "1rem",
-                  lineHeight: "1.7",
-                  color: "#df4b1f",
-                }}
-              >
-                {b.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-      {/* Our Collaboration Process */}
-      <section
-        style={{ padding: "60px 20px", maxWidth: "1200px", margin: "0 auto" }}
-      >
-        <h2
-          style={{
-            fontSize: "2.5rem",
-            fontWeight: "700",
-            textAlign: "center",
-            marginBottom: "50px",
-            background: "linear-gradient(90deg, #FF6600, #D32F2F)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-          }}
-        >
-          Our Accreditation Assistance Process
-        </h2>
-
-        {/* White Landscape Image Box */}
-        <div
-  style={{
-    textAlign: "center",
-    margin: "0 auto",
-  }}
->
-  <img
-    src={processImg}
-    alt="Collaboration Process"
-    style={{
-      width: "100%",
-      maxWidth: "900px",   // 🔥 bigger on desktop
-      height: "auto",
-      borderRadius: "18px",
-      boxShadow: "0 18px 45px rgba(0,0,0,0.25)", // subtle depth
-      display: "block",
-      margin: "0 auto",
-    }}
-  />
-</div>
-      </section>
-
-         {/* Documents Checklist Section */}
-<section style={{ padding: "60px 20px", maxWidth: "1200px", margin: "0 auto" }}>
-  <h2
-    style={{
-      fontSize: "2.5rem",
-      fontWeight: "700",
-      textAlign: "center",
-      marginBottom: "15px",
-      fontFamily: "'Poppins', sans-serif",
-      background: "linear-gradient(90deg, #FF6600, #D32F2F)",
-      WebkitBackgroundClip: "text",
-      WebkitTextFillColor: "transparent",
-    }}
-  >
-    Required Documentation Checklist
-  </h2>
-  <p style={{ textAlign: 'center', color: '#D32F2F', marginBottom: '40px', fontSize: '1.1rem' }}>
-    Ensure you have these essential documents ready for a seamless collaboration process.
-  </p>
-
-  <div
-    style={{
-      display: "flex",
-      flexWrap: "wrap",
-      gap: "20px",
-      justifyContent: "center",
-    }}
-  >
-    {documentChecklist.map((doc, index) => (
-      <div
-        key={index}
-        className={`step-card ${loaded ? "visible" : ""}`}
-        style={{
-          flex: "1 1 340px",
-          background: "#fff",
-          padding: "25px",
-          borderRadius: "15px",
-          display: "flex",
-          alignItems: "center",
-          gap: "20px",
-          boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
-          borderLeft: "6px solid #FF6600",
-        }}
-      >
-        <div style={{ color: "#FF6600" }}>
-          <FaFileAlt size={30} />
-        </div>
-        <div style={{ textAlign: "left" }}>
-          <h4 style={{ margin: "0 0 5px 0", color: "#D32F2F", fontWeight: "700" }}>
-            {doc.title}
-          </h4>
-          <p style={{ margin: 0, fontSize: "0.9rem", color: "#df4b1f" }}>
-            {doc.detail}
-          </p>
-        </div>
-      </div>
-    ))}
-  </div>
-</section>
-      <section
-        style={{ padding: "60px 20px", maxWidth: "1200px", margin: "0 auto" }}
-      >
-        <h2
-          style={{
-            fontSize: "2.5rem",
-            fontWeight: "700",
-            textAlign: "center",
-            marginBottom: "50px",
-            fontFamily: "'Poppins', sans-serif",
-            background: "linear-gradient(90deg, #FF6600, #D32F2F)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-          }}
-        >
-          Outcomes of Accreditation Assistance
-        </h2>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "30px",
-            justifyContent: "center",
-          }}
-        >
-          {outcomes.map((b, index) => (
-            <div
-              key={index}
-              className={`benefit-card ${loaded ? "visible" : ""}`}
-              style={{
-                flex: "1 1 300px",
-                background: "#fff",
-                color: "#D32F2F",
-                padding: "30px",
-                borderRadius: "15px",
-                textAlign: "center",
-                boxShadow: "0 15px 40px rgba(0,0,0,0.25)",
-                borderLeft: "5px solid #FF6600",
-              }}
-            >
-              <div style={{ marginBottom: "18px", color: "#FF6600" }}>
-                {b.icon}
-              </div>
-              <h3
-                style={{
-                  fontSize: "1.4rem",
-                  fontWeight: "700",
-                  marginBottom: "12px",
-                }}
-              >
-                {b.title}
-              </h3>
-            </div>
-          ))}
-        </div>
-      </section>
-      {/* Blogs Section */}
-<section
-  style={{ padding: "60px 20px", maxWidth: "1200px", margin: "0 auto" }}
->
-  <h2
-    style={{
-      fontSize: "2.5rem",
-      fontWeight: "700",
-      textAlign: "center",
-      marginBottom: "50px",
-      fontFamily: "'Poppins', sans-serif",
-      background: "linear-gradient(90deg, #FF6600, #D32F2F)",
-      WebkitBackgroundClip: "text",
-      WebkitTextFillColor: "transparent",
-    }}
-  >
-    Latest Blogs
-  </h2>
-
-  <div
-    style={{
-      display: "flex",
-      flexWrap: "wrap",
-      gap: "30px",
-      justifyContent: "center",
-    }}
-  >
-    {blogs.map((blog, index) => (
-      <div
-        key={index}
-        className={`blog-card ${loaded ? "visible" : ""}`}
-        style={{
-          flex: "1 1 320px",
-          background: "#fff",
-          borderRadius: "18px",
-          overflow: "hidden",
-          boxShadow: "0 18px 45px rgba(0,0,0,0.22)",
-          transition: "all 0.4s ease",
-        }}
-      >
-        {/* Blog Image */}
-        <img
-          src={blog.image}
-          alt={blog.title}
-          style={{
-            width: "100%",
-            height: "200px",
-            objectFit: "cover",
-          }}
+        <meta
+          name="keywords"
+          content="accreditation assistance for colleges, NAAC and NBA documentation support, SSR and AQAR preparation, institutional quality assurance, accreditation gap analysis, Shreepati Educational Services"
         />
+        <meta
+          property="og:title"
+          content="Accreditation Assistance | Shreepati Educational Services"
+        />
+        <meta
+          property="og:description"
+          content="Step-by-step support for accreditation readiness, documentation, gap analysis, inspection coordination, and renewals."
+        />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify(accreditationServiceSchema)}</script>
+      </Helmet>
 
-        {/* Blog Content */}
-        <div style={{ padding: "25px", textAlign: "center" }}>
-          <h3
-            style={{
-              fontSize: "1.35rem",
-              fontWeight: "700",
-              marginBottom: "12px",
-              color: "#D32F2F",
-            }}
-          >
-            {blog.title}
-          </h3>
-
-          <p
-            style={{
-              fontSize: "1rem",
-              lineHeight: "1.7",
-              color: "#df4b1f",
-              marginBottom: "18px",
-            }}
-          >
-            {blog.description}
-          </p>
-
-          <a
-            href={blog.link}
-            style={{
-              display: "inline-block",
-              padding: "10px 22px",
-              borderRadius: "30px",
-              background: "linear-gradient(90deg, #FF6600, #D32F2F)",
-              color: "#fff",
-              textDecoration: "none",
-              fontWeight: "600",
-              transition: "all 0.3s ease",
-            }}
-          >
-            Read More →
-          </a>
-        </div>
-      </div>
-    ))}
-  </div>
-</section>
-
-      {/* Footer */}
-      <Footer />
       <Navbar />
-     
 
-      {/* Animations */}
+      <section className="ses-ac-section">
+        <div className="ses-ac-ambient ses-ac-ambient-one" aria-hidden="true" />
+        <div className="ses-ac-ambient ses-ac-ambient-two" aria-hidden="true" />
+
+        <div className="ses-ac-wrap">
+          {/* Header Banner */}
+          <header data-rev="top" className={`ses-ac-banner ${revCls("top")}`}>
+            <div className="ses-ac-banner-left">
+              <span className="ses-ac-eyebrow">Service 09 · Quality &amp; Accreditation</span>
+              <h1 className="ses-ac-heading">
+                Accreditation <span>Assistance</span>
+              </h1>
+              <p className="ses-ac-lead">
+                Accreditation reflects structured quality across academics,
+                infrastructure, faculty support, and institutional governance.
+                Schools, colleges, and academic institutions often need
+                organized evidence and clear workflows to prepare for quality
+                reviews and periodic renewals.
+              </p>
+            </div>
+
+            <div className="ses-ac-stats-strip">
+              <div className="ses-ac-stat-box">
+                <strong>05</strong>
+                <span>Process Stages</span>
+              </div>
+              <div className="ses-ac-stat-box">
+                <strong>06</strong>
+                <span>Evidence Records</span>
+              </div>
+              <div className="ses-ac-stat-box">
+                <strong>05</strong>
+                <span>SES Strengths</span>
+              </div>
+            </div>
+          </header>
+
+          {/* Approach Note Card */}
+          <div
+            data-rev="approach"
+            className={`ses-ac-approach-card ${revCls("approach")}`}
+          >
+            <span className="ses-ac-card-shine" aria-hidden="true" />
+            <span className="ses-ac-approach-badge">SES Approach</span>
+            <p>
+              At Shreepati Educational Services, we help institutions prepare
+              for accreditation and quality assessments through structured
+              guidance. Our team assists with readiness reviews, documentation,
+              gap analysis, inspection coordination, and ongoing renewal
+              tracking.
+            </p>
+          </div>
+
+          {/* What We Do */}
+          <div className="ses-ac-block">
+            <div data-rev="h-what" className={`ses-ac-sec-head ${revCls("h-what")}`}>
+              <div>
+                <span className="ses-ac-eyebrow">Accreditation Roadmap</span>
+                <h2 className="ses-ac-sub-heading">
+                  What We <span>Do</span>
+                </h2>
+                <p className="ses-ac-sec-desc">
+                  Five stages covering readiness checks, evidence preparation,
+                  gap closure, review coordination, and renewals.
+                </p>
+              </div>
+
+              <div
+                className="ses-ac-stage-tabs"
+                role="tablist"
+                aria-label="Filter accreditation assistance stages"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeStage === "all"}
+                  className={activeStage === "all" ? "is-selected" : ""}
+                  onClick={() => setActiveStage("all")}
+                >
+                  All Stages (5)
+                </button>
+                {steps.map((st, idx) => (
+                  <button
+                    key={st.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeStage === st.key}
+                    className={activeStage === st.key ? "is-selected" : ""}
+                    onClick={() => setActiveStage(st.key)}
+                  >
+                    0{idx + 1}. {st.title.split(" ")[0]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div
+              className={`ses-ac-grid-2 ${
+                visibleSteps.length === 1 ? "is-single" : ""
+              }`}
+            >
+              {visibleSteps.map((step, idx) => (
+                <article
+                  key={step.title}
+                  data-rev={`step-${step.key}`}
+                  style={{
+                    transitionDelay: `${(idx % 5) * 75}ms`,
+                    "--accent": step.color,
+                    "--card-bg": step.cardBg,
+                  }}
+                  className={`ses-ac-card ${revCls(`step-${step.key}`)}`}
+                >
+                  <span className="ses-ac-card-shine" aria-hidden="true" />
+
+                  <div className="ses-ac-card-head">
+                    <span className="ses-ac-num">
+                      #{String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="ses-ac-chip">{step.tag}</span>
+                  </div>
+
+                  <div className="ses-ac-card-body">
+                    <div className="ses-ac-icon-tile">{step.icon}</div>
+                    <div className="ses-ac-text-stack">
+                      <h3>{step.title}</h3>
+                      <p>{step.description}</p>
+                      <span className="ses-ac-deliverable-pill">
+                        Key Focus: {step.deliverable}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Accreditation & Quality Frameworks */}
+          <div className="ses-ac-block">
+            <div data-rev="h-boards" className={`ses-ac-sec-head ${revCls("h-boards")}`}>
+              <div>
+                <span className="ses-ac-eyebrow">Standards &amp; Frameworks</span>
+                <h2 className="ses-ac-sub-heading">
+                  Accreditation We <span>Support</span>
+                </h2>
+                <p className="ses-ac-sec-desc">
+                  Key quality, accreditation, and reporting frameworks
+                  supported across documentation preparation.
+                </p>
+              </div>
+            </div>
+
+            <div
+              data-rev="boards-grid"
+              className={`ses-ac-boards-card ${revCls("boards-grid")}`}
+            >
+              <span className="ses-ac-card-shine" aria-hidden="true" />
+              <div className="ses-ac-boards-row">
+                {accreditationFrameworks.map((item) => (
+                  <div key={item.name} className="ses-ac-board-item">
+                    <img
+                      src={item.logo}
+                      alt={item.alt}
+                      className="ses-ac-board-logo"
+                    />
+                    <strong>{item.name}</strong>
+                    <span>{item.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Why Choose SES */}
+          <div className="ses-ac-block">
+            <div data-rev="h-why" className={`ses-ac-sec-head ${revCls("h-why")}`}>
+              <div>
+                <span className="ses-ac-eyebrow">Value &amp; Expertise</span>
+                <h2 className="ses-ac-sub-heading">
+                  Why Choose <span>SES</span>
+                </h2>
+                <p className="ses-ac-sec-desc">
+                  Practical documentation structure, steady follow-up, and
+                  clear quality planning.
+                </p>
+              </div>
+            </div>
+
+            <div className="ses-ac-grid-2">
+              {benefits.map((item, idx) => (
+                <article
+                  key={item.title}
+                  data-rev={`ben-${idx}`}
+                  style={{
+                    transitionDelay: `${(idx % 5) * 75}ms`,
+                    "--accent": item.color,
+                    "--card-bg": item.cardBg,
+                  }}
+                  className={`ses-ac-card ${revCls(`ben-${idx}`)}`}
+                >
+                  <span className="ses-ac-card-shine" aria-hidden="true" />
+
+                  <div className="ses-ac-card-head">
+                    <span className="ses-ac-num">
+                      #{String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="ses-ac-chip">SES Advantage</span>
+                  </div>
+
+                  <div className="ses-ac-card-body">
+                    <div className="ses-ac-icon-tile">{item.icon}</div>
+                    <div className="ses-ac-text-stack">
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Our Accreditation Assistance Process */}
+          <div className="ses-ac-block">
+            <div data-rev="h-proc" className={`ses-ac-sec-head ${revCls("h-proc")}`}>
+              <div>
+                <span className="ses-ac-eyebrow">Workflow Overview</span>
+                <h2 className="ses-ac-sub-heading">
+                  Our Accreditation Assistance <span>Process</span>
+                </h2>
+                <p className="ses-ac-sec-desc">
+                  Visual overview of how readiness reviews, evidence files,
+                  compliance checks, and renewals connect.
+                </p>
+              </div>
+            </div>
+
+            <div
+              data-rev="proc-img"
+              className={`ses-ac-process-card ${revCls("proc-img")}`}
+            >
+              <span className="ses-ac-card-shine" aria-hidden="true" />
+              <img
+                src={processImg}
+                alt="Shreepati Educational Services accreditation assistance and quality review workflow"
+              />
+            </div>
+          </div>
+
+          {/* Required Documentation Checklist */}
+          <div className="ses-ac-block">
+            <div data-rev="h-docs" className={`ses-ac-sec-head ${revCls("h-docs")}`}>
+              <div>
+                <span className="ses-ac-eyebrow">Preparation Guide</span>
+                <h2 className="ses-ac-sub-heading">
+                  Required Documentation <span>Checklist</span>
+                </h2>
+                <p className="ses-ac-sec-desc">
+                  Key reports, outcome records, and supporting evidence prepared
+                  for accreditation cycles.
+                </p>
+              </div>
+            </div>
+
+            <div className="ses-ac-grid-3">
+              {documentChecklist.map((doc, idx) => (
+                <article
+                  key={doc.title}
+                  data-rev={`doc-${idx}`}
+                  style={{ transitionDelay: `${(idx % 3) * 70}ms` }}
+                  className={`ses-ac-doc-card ${revCls(`doc-${idx}`)}`}
+                >
+                  <span className="ses-ac-doc-ico">
+                    <FaFileAlt size={18} />
+                  </span>
+                  <div className="ses-ac-doc-copy">
+                    <h4>{doc.title}</h4>
+                    <p>{doc.detail}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Readiness Box */}
+            <div
+              data-rev="readiness-box"
+              className={`ses-ac-readiness-card ${revCls("readiness-box")}`}
+            >
+              <div className="ses-ac-readiness-top">
+                <span className="ses-ac-readiness-ico">
+                  <FaClipboardCheck size={20} />
+                </span>
+                <h3>Accreditation Evidence &amp; Review Key Points</h3>
+              </div>
+              <ul className="ses-ac-readiness-list">
+                {inspectionReadinessPoints.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Outcomes of Accreditation Assistance */}
+          <div className="ses-ac-block">
+            <div data-rev="h-out" className={`ses-ac-sec-head ${revCls("h-out")}`}>
+              <div>
+                <span className="ses-ac-eyebrow">Institutional Impact</span>
+                <h2 className="ses-ac-sub-heading">
+                  Outcomes of Accreditation <span>Assistance</span>
+                </h2>
+                <p className="ses-ac-sec-desc">
+                  Key benefits institutions build through organized quality and
+                  accreditation preparation.
+                </p>
+              </div>
+            </div>
+
+            <div className="ses-ac-grid-4">
+              {outcomes.map((out, idx) => (
+                <article
+                  key={out.title}
+                  data-rev={`out-${idx}`}
+                  style={{
+                    transitionDelay: `${idx * 75}ms`,
+                    "--accent": out.color,
+                    "--card-bg": out.cardBg,
+                  }}
+                  className={`ses-ac-outcome-card ${revCls(`out-${idx}`)}`}
+                >
+                  <span className="ses-ac-card-shine" aria-hidden="true" />
+                  <div className="ses-ac-icon-tile ses-ac-icon-center">
+                    {out.icon}
+                  </div>
+                  <h3>{out.title}</h3>
+                  <p>{out.detail}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Latest Blogs */}
+          <div className="ses-ac-block">
+            <div data-rev="h-blogs" className={`ses-ac-sec-head ${revCls("h-blogs")}`}>
+              <div>
+                <span className="ses-ac-eyebrow">Insights &amp; Guides</span>
+                <h2 className="ses-ac-sub-heading">
+                  Latest <span>Blogs</span>
+                </h2>
+                <p className="ses-ac-sec-desc">
+                  Articles on accreditation value, inspection readiness, and
+                  institutional quality growth.
+                </p>
+              </div>
+            </div>
+
+            <div className="ses-ac-grid-3">
+              {blogs.map((blog, idx) => (
+                <article
+                  key={blog.title}
+                  data-rev={`blog-${idx}`}
+                  style={{ transitionDelay: `${idx * 95}ms` }}
+                  className={`ses-ac-blog-card ${revCls(`blog-${idx}`)}`}
+                >
+                  <span className="ses-ac-card-shine" aria-hidden="true" />
+
+                  <div className="ses-ac-blog-img-box">
+                    <img
+                      src={blog.image}
+                      alt={`${blog.title} - Shreepati Educational Services accreditation guide`}
+                      className="ses-ac-blog-img"
+                    />
+                    <span className="ses-ac-blog-cat-badge">{blog.category}</span>
+                  </div>
+
+                  <div className="ses-ac-blog-body">
+                    <div className="ses-ac-blog-meta">
+                      <span className="ses-ac-blog-date">
+                        <FaCalendarAlt size={12} />
+                        <span>{blog.date}</span>
+                      </span>
+                    </div>
+
+                    <h3>{blog.title}</h3>
+                    <p>{blog.description}</p>
+
+                    <div className="ses-ac-blog-foot">
+                      <a href={blog.link} className="ses-ac-link-btn">
+                        <span>Read More</span>
+                        <FaArrowRight className="ses-ac-arrow" />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+
       <style>{`
-        .step-card, .benefit-card {
-          opacity: 0;
-          transform: translateY(30px);
+        .ses-ac-page {
+          background: #fdf6f0;
+          font-family: 'Poppins', sans-serif;
+          color: #262626;
+          overflow-x: clip;
         }
-        .step-card.visible, .benefit-card.visible {
-          opacity: 1;
-          transform: translateY(0);
-          transition: all 0.6s ease;
+
+        .ses-ac-section {
+          position: relative;
+          padding: 108px 24px 92px;
+          background: #fdf6f0;
         }
-        .step-card:hover, .benefit-card:hover {
-          transform: translateY(-10px) scale(1.03);
-          box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+
+        .ses-ac-ambient {
+          position: absolute;
+          border-radius: 50%;
+          pointer-events: none;
+          filter: blur(70px);
+          z-index: 0;
+          animation: sesAcFloatGlow 9s ease-in-out infinite alternate;
         }
-        @media(max-width: 768px) {
-          .step-card, .benefit-card {
-            flex: 1 1 100%;
+
+        .ses-ac-ambient-one {
+          width: 340px;
+          height: 340px;
+          top: 60px;
+          right: -90px;
+          background: rgba(255, 102, 0, 0.11);
+        }
+
+        .ses-ac-ambient-two {
+          width: 300px;
+          height: 300px;
+          top: 52%;
+          left: -80px;
+          background: rgba(211, 47, 47, 0.08);
+          animation-delay: -4s;
+        }
+
+        @keyframes sesAcFloatGlow {
+          0% {
+            transform: translateY(0px) scale(1);
+          }
+          100% {
+            transform: translateY(-22px) scale(1.06);
           }
         }
-      .intro-landscape.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
 
-/* Subtle hover effect */
-.intro-landscape:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 26px 60px rgba(0,0,0,0.25);
-}
+        @keyframes sesAcPulseBadge {
+          0%, 100% {
+            box-shadow: 0 4px 12px rgba(211, 47, 47, 0.18);
+          }
+          50% {
+            box-shadow: 0 6px 18px rgba(255, 102, 0, 0.34);
+          }
+        }
 
-/* Small stagger */
-.intro-landscape.two {
-  transition-delay: 0.3s;
-}
+        .ses-ac-wrap {
+          position: relative;
+          z-index: 1;
+          max-width: 1260px;
+          margin: 0 auto;
+        }
 
-/* Disable hover movement on mobile */
-@media (max-width: 768px) {
-  .intro-landscape:hover {
-    transform: none;
-    box-shadow: 0 18px 45px rgba(0,0,0,0.18);
-  }
-}
-/* PROCESS LANDSCAPE BOX */
-.process-box {
-  max-width: 1200px;
-  margin: 0 auto;
-  background: #fff;
-  border-radius: 20px;
-  padding: 45px;
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
-  border-top: 6px solid #ff6600;
-}
+        .ses-ac-banner {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 28px;
+          flex-wrap: wrap;
+          padding-bottom: 28px;
+          border-bottom: 2px solid rgba(255, 102, 0, 0.22);
+          margin-bottom: 28px;
+        }
 
-.process-text {
-  flex: 1;
-  color: #d32f2f;
-}
+        .ses-ac-banner-left {
+          max-width: 740px;
+        }
 
-.process-text p {
-  font-size: 1.15rem;
-  line-height: 1.8;
-  margin-bottom: 18px;
-}
+        .ses-ac-eyebrow {
+          display: inline-block;
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 1.8px;
+          text-transform: uppercase;
+          color: #D32F2F;
+          margin-bottom: 8px;
+        }
 
-.process-logo {
-  width: 140px;
-  margin-bottom: 20px;
-}
+        .ses-ac-heading {
+          margin: 0 0 12px;
+          font-family: 'Orbitron', sans-serif;
+          font-weight: 700;
+          font-size: clamp(2rem, 3.8vw, 2.85rem);
+          color: #1c1c1c;
+          line-height: 1.15;
+        }
 
-.process-image {
-  flex: 1;
-}
+        .ses-ac-heading span,
+        .ses-ac-sub-heading span {
+          background: linear-gradient(90deg, #FF6600, #D32F2F);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
 
-.process-image img {
-  width: 100%;
-  max-width: 420px;
-  border-radius: 15px;
-}
+        .ses-ac-lead {
+          margin: 0;
+          font-size: 1rem;
+          line-height: 1.72;
+          color: #4c4c4c;
+        }
 
-/* RESPONSIVE FIXES */
-@media (max-width: 992px) {
-  h1 {
-    font-size: 2.6rem !important;
-  }
+        .ses-ac-stats-strip {
+          display: flex;
+          gap: 14px;
+          flex-wrap: wrap;
+        }
 
-  h2 {
-    font-size: 2.1rem !important;
-  }
+        .ses-ac-stat-box {
+          background: linear-gradient(155deg, #fff8f2 0%, #ffe9d6 100%);
+          border: 1.5px solid rgba(255, 102, 0, 0.32);
+          border-radius: 16px;
+          padding: 14px 20px;
+          text-align: center;
+          box-shadow: 0 8px 20px rgba(70, 28, 4, 0.07);
+          transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
 
-  .process-box {
-    padding: 30px;
-    gap: 25px;
-  }
-}
+        .ses-ac-stat-box:hover {
+          transform: translateY(-4px) scale(1.02);
+          box-shadow: 0 14px 26px rgba(255, 102, 0, 0.16);
+        }
 
-@media (max-width: 768px) {
-  .process-box {
-    flex-direction: column;
-    text-align: center;
-  }
+        .ses-ac-stat-box strong {
+          display: block;
+          font-family: 'Orbitron', sans-serif;
+          font-size: 1.45rem;
+          color: #FF6600;
+          line-height: 1.1;
+        }
 
-  .process-text p {
-    font-size: 1.05rem;
-  }
+        .ses-ac-stat-box span {
+          font-size: 0.78rem;
+          font-weight: 600;
+          color: #5a5a5a;
+        }
 
-  .process-logo {
-    margin: 0 auto 20px;
-  }
+        .ses-ac-approach-card {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(155deg, #fff6ee 0%, #ffe6d0 100%);
+          border: 1.5px solid rgba(255, 102, 0, 0.34);
+          border-left: 5px solid #FF6600;
+          border-radius: 20px;
+          padding: 22px 26px;
+          box-shadow: 0 12px 28px rgba(65, 26, 5, 0.08);
+          margin-bottom: 12px;
+          transition: transform 0.32s ease, box-shadow 0.32s ease;
+        }
 
-  .process-image img {
-    max-width: 100%;
-  }
-}
+        .ses-ac-approach-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 18px 34px rgba(255, 102, 0, 0.14);
+        }
 
-@media (max-width: 480px) {
-  h1 {
-    font-size: 2.1rem !important;
-  }
+        .ses-ac-approach-badge {
+          display: inline-block;
+          font-size: 0.74rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          color: #D32F2F;
+          background: rgba(255, 255, 255, 0.78);
+          padding: 4px 11px;
+          border-radius: 999px;
+          margin-bottom: 10px;
+        }
 
-  h2 {
-    font-size: 1.8rem !important;
-  }
+        .ses-ac-approach-card p {
+          margin: 0;
+          font-size: 0.98rem;
+          line-height: 1.7;
+          color: #3a3a3a;
+        }
 
-  .intro-landscape,
-  .step-card,
-  .benefit-card {
-    padding: 22px !important;
-  }
-}
-.board-logo {
-  width: 160px;
-  height: auto;
-  object-fit: contain;
-  transition: transform 0.3s ease;
-}
+        .ses-ac-block {
+          margin-top: 84px;
+        }
 
-.board-logo:hover {
-  transform: scale(1.1);
-}
+        .ses-ac-sec-head {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 20px;
+          flex-wrap: wrap;
+          margin-bottom: 28px;
+          padding-bottom: 16px;
+          border-bottom: 2px solid rgba(255, 102, 0, 0.22);
+        }
 
-@media (max-width: 768px) {
-  .board-logo {
-    height: 90px;
-    width: auto;
-    object-fit: contain;
-  }
-}
-.blog-card {
-  opacity: 0;
-  transform: translateY(30px);
-}
+        .ses-ac-sub-heading {
+          margin: 0;
+          font-family: 'Orbitron', sans-serif;
+          font-weight: 700;
+          font-size: clamp(1.6rem, 3vw, 2.2rem);
+          color: #1c1c1c;
+          line-height: 1.2;
+        }
 
-.blog-card.visible {
-  opacity: 1;
-  transform: translateY(0);
-  transition: all 0.6s ease;
-}
+        .ses-ac-sec-desc {
+          margin: 8px 0 0;
+          font-size: 0.96rem;
+          line-height: 1.65;
+          color: #555;
+        }
 
-.blog-card:hover {
-  transform: translateY(-10px) scale(1.03);
-  box-shadow: 0 28px 55px rgba(0, 0, 0, 0.3);
-}
+        .ses-ac-stage-tabs {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
 
-@media (max-width: 768px) {
-  .blog-card {
-    flex: 1 1 100%;
-  }
-}`}</style>
+        .ses-ac-stage-tabs button {
+          border: 1.5px solid rgba(255, 102, 0, 0.28);
+          background: #fff6ee;
+          color: #444;
+          font-family: inherit;
+          font-size: 0.82rem;
+          font-weight: 600;
+          padding: 7px 14px;
+          border-radius: 999px;
+          cursor: pointer;
+          transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ses-ac-stage-tabs button:hover {
+          border-color: #FF6600;
+          color: #FF6600;
+          background: #ffece0;
+          transform: translateY(-2px);
+        }
+
+        .ses-ac-stage-tabs button.is-selected {
+          background: linear-gradient(135deg, #FF6600, #D32F2F);
+          border-color: transparent;
+          color: #fff;
+          box-shadow: 0 6px 16px rgba(211, 47, 47, 0.22);
+        }
+
+        .ses-ac-grid-2 {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 24px;
+        }
+
+        .ses-ac-grid-2.is-single {
+          grid-template-columns: minmax(320px, 640px);
+          justify-content: center;
+        }
+
+        .ses-ac-grid-3 {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 24px;
+        }
+
+        .ses-ac-grid-4 {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 22px;
+        }
+
+        .ses-ac-card {
+          position: relative;
+          background: var(--card-bg, linear-gradient(155deg, #fff6ee 0%, #ffe6d0 100%));
+          border-radius: 20px;
+          padding: 24px 26px;
+          border: 1.5px solid color-mix(in srgb, var(--accent, #FF6600) 34%, transparent);
+          border-left: 5px solid var(--accent, #FF6600);
+          box-shadow: 0 12px 28px rgba(65, 26, 5, 0.08);
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          overflow: hidden;
+          transition:
+            transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.36s ease,
+            border-color 0.3s ease;
+        }
+
+        .ses-ac-card:hover {
+          transform: translateY(-7px);
+          border-color: var(--accent, #FF6600);
+          box-shadow: 0 22px 40px color-mix(in srgb, var(--accent, #FF6600) 24%, transparent);
+        }
+
+        .ses-ac-card-shine {
+          position: absolute;
+          top: 0;
+          left: -120%;
+          width: 58%;
+          height: 100%;
+          background: linear-gradient(
+            115deg,
+            transparent,
+            rgba(255, 255, 255, 0.48),
+            transparent
+          );
+          transform: skewX(-20deg);
+          transition: left 0.7s ease;
+          pointer-events: none;
+        }
+
+        .ses-ac-card:hover .ses-ac-card-shine,
+        .ses-ac-approach-card:hover .ses-ac-card-shine,
+        .ses-ac-boards-card:hover .ses-ac-card-shine,
+        .ses-ac-outcome-card:hover .ses-ac-card-shine,
+        .ses-ac-process-card:hover .ses-ac-card-shine,
+        .ses-ac-blog-card:hover .ses-ac-card-shine {
+          left: 145%;
+        }
+
+        .ses-ac-card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        .ses-ac-num {
+          font-family: 'Orbitron', sans-serif;
+          font-size: 0.85rem;
+          font-weight: 700;
+          color: var(--accent, #FF6600);
+        }
+
+        .ses-ac-chip {
+          font-size: 0.74rem;
+          font-weight: 600;
+          color: #4a4a4a;
+          background: rgba(255, 255, 255, 0.75);
+          border: 1px solid rgba(255, 102, 0, 0.18);
+          padding: 4px 11px;
+          border-radius: 999px;
+        }
+
+        .ses-ac-card-body {
+          display: flex;
+          align-items: flex-start;
+          gap: 18px;
+        }
+
+        .ses-ac-icon-tile {
+          width: 54px;
+          height: 54px;
+          border-radius: 16px;
+          background: linear-gradient(135deg, var(--accent, #FF6600), #D32F2F);
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+          transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ses-ac-icon-center {
+          margin: 0 auto 14px;
+        }
+
+        .ses-ac-card:hover .ses-ac-icon-tile,
+        .ses-ac-outcome-card:hover .ses-ac-icon-tile {
+          transform: scale(1.09) rotate(-6deg);
+        }
+
+        .ses-ac-text-stack h3 {
+          margin: 0 0 6px;
+          font-size: 1.22rem;
+          font-weight: 700;
+          color: #1f1f1f;
+        }
+
+        .ses-ac-text-stack p {
+          margin: 0;
+          font-size: 0.95rem;
+          line-height: 1.65;
+          color: #4c4c4c;
+        }
+
+        .ses-ac-deliverable-pill {
+          display: inline-block;
+          margin-top: 12px;
+          font-size: 0.78rem;
+          font-weight: 600;
+          color: #9e2418;
+          background: rgba(255, 255, 255, 0.72);
+          border: 1px solid rgba(255, 102, 0, 0.24);
+          padding: 4px 11px;
+          border-radius: 8px;
+        }
+
+        .ses-ac-boards-card {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(155deg, #fff6ee 0%, #ffe6d0 100%);
+          border-radius: 20px;
+          padding: 28px 24px;
+          border: 1.5px solid rgba(255, 102, 0, 0.32);
+          border-top: 4px solid #FF6600;
+          box-shadow: 0 12px 28px rgba(65, 26, 5, 0.08);
+          transition: transform 0.34s ease, box-shadow 0.34s ease;
+        }
+
+        .ses-ac-boards-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 20px 38px rgba(255, 102, 0, 0.15);
+        }
+
+        .ses-ac-boards-row {
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 20px;
+          align-items: center;
+        }
+
+        .ses-ac-board-item {
+          background: rgba(255, 255, 255, 0.78);
+          border: 1px solid rgba(255, 102, 0, 0.22);
+          border-radius: 16px;
+          padding: 18px 14px;
+          text-align: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+          transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        }
+
+        .ses-ac-board-item:hover {
+          background: #fff;
+          transform: translateY(-4px);
+          box-shadow: 0 12px 22px rgba(255, 102, 0, 0.14);
+        }
+
+        .ses-ac-board-logo {
+          width: 112px;
+          height: 64px;
+          object-fit: contain;
+          display: block;
+          transition: transform 0.3s ease;
+        }
+
+        .ses-ac-board-item:hover .ses-ac-board-logo {
+          transform: scale(1.06);
+        }
+
+        .ses-ac-board-item strong {
+          font-size: 0.96rem;
+          font-weight: 700;
+          color: #1f1f1f;
+        }
+
+        .ses-ac-board-item span {
+          font-size: 0.78rem;
+          color: #555;
+          line-height: 1.4;
+        }
+
+        .ses-ac-process-card {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(155deg, #fff6ee 0%, #ffe6d0 100%);
+          border-radius: 20px;
+          padding: 24px;
+          border: 1.5px solid rgba(255, 102, 0, 0.32);
+          box-shadow: 0 12px 28px rgba(65, 26, 5, 0.08);
+          text-align: center;
+          transition: transform 0.34s ease, box-shadow 0.34s ease;
+        }
+
+        .ses-ac-process-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 20px 38px rgba(255, 102, 0, 0.15);
+        }
+
+        .ses-ac-process-card img {
+          width: 100%;
+          max-width: 900px;
+          height: auto;
+          border-radius: 14px;
+          display: block;
+          margin: 0 auto;
+        }
+
+        .ses-ac-doc-card {
+          background: linear-gradient(155deg, #fff6ee 0%, #ffe6d0 100%);
+          border-radius: 16px;
+          padding: 18px 20px;
+          border: 1.5px solid rgba(255, 102, 0, 0.28);
+          border-left: 4px solid #FF6600;
+          box-shadow: 0 10px 24px rgba(65, 26, 5, 0.07);
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .ses-ac-doc-card:hover {
+          transform: translateY(-5px) translateX(2px);
+          border-color: #FF6600;
+          box-shadow: 0 16px 30px rgba(255, 102, 0, 0.15);
+        }
+
+        .ses-ac-doc-ico {
+          width: 44px;
+          height: 44px;
+          border-radius: 12px;
+          background: linear-gradient(135deg, #FF6600, #D32F2F);
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          transition: transform 0.3s ease;
+        }
+
+        .ses-ac-doc-card:hover .ses-ac-doc-ico {
+          transform: scale(1.08);
+        }
+
+        .ses-ac-doc-copy h4 {
+          margin: 0 0 3px;
+          font-size: 1.05rem;
+          font-weight: 700;
+          color: #1f1f1f;
+        }
+
+        .ses-ac-doc-copy p {
+          margin: 0;
+          font-size: 0.88rem;
+          color: #4c4c4c;
+        }
+
+        .ses-ac-readiness-card {
+          margin-top: 24px;
+          background: linear-gradient(155deg, #fff5ec 0%, #ffe3ca 100%);
+          border: 1.5px solid rgba(211, 47, 47, 0.26);
+          border-left: 5px solid #D32F2F;
+          border-radius: 18px;
+          padding: 22px 26px;
+          box-shadow: 0 10px 24px rgba(65, 26, 5, 0.07);
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .ses-ac-readiness-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 16px 32px rgba(211, 47, 47, 0.12);
+        }
+
+        .ses-ac-readiness-top {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 12px;
+        }
+
+        .ses-ac-readiness-ico {
+          width: 38px;
+          height: 38px;
+          border-radius: 10px;
+          background: rgba(211, 47, 47, 0.12);
+          color: #D32F2F;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .ses-ac-readiness-top h3 {
+          margin: 0;
+          font-size: 1.15rem;
+          font-weight: 700;
+          color: #1f1f1f;
+        }
+
+        .ses-ac-readiness-list {
+          margin: 0;
+          padding-left: 20px;
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px 24px;
+          color: #444;
+          font-size: 0.92rem;
+          line-height: 1.55;
+        }
+
+        .ses-ac-outcome-card {
+          position: relative;
+          overflow: hidden;
+          background: var(--card-bg, linear-gradient(155deg, #fff6ee 0%, #ffe6d0 100%));
+          border-radius: 20px;
+          padding: 24px 20px;
+          border: 1.5px solid color-mix(in srgb, var(--accent, #FF6600) 34%, transparent);
+          border-top: 4px solid var(--accent, #FF6600);
+          box-shadow: 0 12px 28px rgba(65, 26, 5, 0.08);
+          text-align: center;
+          transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease;
+        }
+
+        .ses-ac-outcome-card:hover {
+          transform: translateY(-7px);
+          box-shadow: 0 20px 38px color-mix(in srgb, var(--accent, #FF6600) 22%, transparent);
+        }
+
+        .ses-ac-outcome-card h3 {
+          margin: 0 0 8px;
+          font-size: 1.12rem;
+          font-weight: 700;
+          color: #1f1f1f;
+          line-height: 1.45;
+        }
+
+        .ses-ac-outcome-card p {
+          margin: 0;
+          font-size: 0.9rem;
+          line-height: 1.58;
+          color: #4c4c4c;
+        }
+
+        .ses-ac-blog-card {
+          position: relative;
+          background: linear-gradient(160deg, #fff6ee 0%, #ffe6d0 100%);
+          border-radius: 20px;
+          border: 1.5px solid rgba(255, 102, 0, 0.32);
+          box-shadow: 0 12px 28px rgba(65, 26, 5, 0.08);
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease, border-color 0.3s ease;
+        }
+
+        .ses-ac-blog-card:hover {
+          transform: translateY(-8px);
+          border-color: #FF6600;
+          box-shadow: 0 22px 42px rgba(255, 102, 0, 0.2);
+        }
+
+        .ses-ac-blog-img-box {
+          position: relative;
+          overflow: hidden;
+          height: 196px;
+        }
+
+        .ses-ac-blog-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ses-ac-blog-card:hover .ses-ac-blog-img {
+          transform: scale(1.08);
+        }
+
+        .ses-ac-blog-cat-badge {
+          position: absolute;
+          top: 12px;
+          left: 12px;
+          font-size: 0.72rem;
+          font-weight: 700;
+          letter-spacing: 0.6px;
+          text-transform: uppercase;
+          color: #fff;
+          background: linear-gradient(90deg, #FF6600, #D32F2F);
+          padding: 5px 12px;
+          border-radius: 999px;
+          animation: sesAcPulseBadge 3.2s ease-in-out infinite;
+          transition: transform 0.28s ease;
+        }
+
+        .ses-ac-blog-card:hover .ses-ac-blog-cat-badge {
+          transform: translateY(-2px) scale(1.03);
+        }
+
+        .ses-ac-blog-body {
+          padding: 20px 22px 22px;
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
+
+        .ses-ac-blog-meta {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 8px;
+        }
+
+        .ses-ac-blog-date {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: #9e2418;
+          background: rgba(255, 255, 255, 0.72);
+          border: 1px solid rgba(255, 102, 0, 0.22);
+          padding: 3px 10px;
+          border-radius: 999px;
+          transition: transform 0.25s ease, background 0.25s ease;
+        }
+
+        .ses-ac-blog-card:hover .ses-ac-blog-date {
+          background: #fff;
+          transform: translateX(3px);
+        }
+
+        .ses-ac-blog-body h3 {
+          margin: 0 0 8px;
+          font-size: 1.18rem;
+          font-weight: 700;
+          color: #1f1f1f;
+          transition: color 0.25s ease;
+        }
+
+        .ses-ac-blog-card:hover .ses-ac-blog-body h3 {
+          color: #D32F2F;
+        }
+
+        .ses-ac-blog-body p {
+          margin: 0 0 18px;
+          font-size: 0.94rem;
+          line-height: 1.65;
+          color: #4c4c4c;
+          flex: 1;
+        }
+
+        .ses-ac-blog-foot {
+          display: flex;
+          justify-content: flex-end;
+          padding-top: 12px;
+          border-top: 1px dashed rgba(255, 102, 0, 0.25);
+        }
+
+        .ses-ac-link-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          text-decoration: none;
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: #fff;
+          background: linear-gradient(90deg, #FF6600, #D32F2F);
+          padding: 8px 18px;
+          border-radius: 999px;
+          box-shadow: 0 5px 14px rgba(0, 0, 0, 0.14);
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .ses-ac-link-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(211, 47, 47, 0.28);
+        }
+
+        .ses-ac-arrow {
+          font-size: 0.78rem;
+          transition: transform 0.25s ease;
+        }
+
+        .ses-ac-link-btn:hover .ses-ac-arrow {
+          transform: translateX(4px);
+        }
+
+        .ses-ac-reveal {
+          opacity: 0;
+          transform: translateY(28px);
+          transition:
+            opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ses-ac-reveal.is-open {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        @media (max-width: 1024px) {
+          .ses-ac-boards-row {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+
+          .ses-ac-grid-4 {
+            grid-template-columns: repeat(2, 1fr);
+          }
+
+          .ses-ac-grid-3 {
+            grid-template-columns: repeat(2, 1fr);
+          }
+        }
+
+        @media (max-width: 780px) {
+          .ses-ac-section {
+            padding: 84px 16px 72px;
+          }
+
+          .ses-ac-boards-row,
+          .ses-ac-grid-2,
+          .ses-ac-grid-3,
+          .ses-ac-grid-4,
+          .ses-ac-readiness-list {
+            grid-template-columns: 1fr;
+          }
+
+          .ses-ac-card {
+            padding: 20px;
+          }
+        }
+      `}</style>
     </div>
   );
 }
