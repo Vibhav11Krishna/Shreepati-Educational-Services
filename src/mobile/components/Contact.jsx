@@ -7,6 +7,7 @@ import {
   FaMapMarkerAlt,
   FaPaperPlane,
   FaCheckCircle,
+  FaExclamationCircle,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
@@ -17,6 +18,8 @@ const inquiryTopics = [
   "Counselling",
 ];
 
+const WEB3FORMS_ACCESS_KEY = "3e41e3eb-420e-4067-90d8-8356a75a7076";
+
 function Contact() {
   const sectionRef = useRef(null);
   const [visibleMap, setVisibleMap] = useState({});
@@ -26,7 +29,11 @@ function Contact() {
     email: "",
     message: "",
   });
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState({
+    submitting: false,
+    submitted: false,
+    error: "",
+  });
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -53,13 +60,53 @@ function Contact() {
 
   const handleChange = (field) => (event) => {
     setFormState((prev) => ({ ...prev, [field]: event.target.value }));
-    if (submitted) setSubmitted(false);
+    if (status.submitted || status.error) {
+      setStatus({ submitting: false, submitted: false, error: "" });
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    setSubmitted(true);
-    setFormState({ name: "", email: "", message: "" });
+    setStatus({ submitting: true, submitted: false, error: "" });
+
+    const formData = new FormData(event.target);
+    const websiteUrl =
+      typeof window !== "undefined" ? window.location.href : "";
+
+    formData.append("access_key", WEB3FORMS_ACCESS_KEY);
+    formData.append("from_name", "Shreepati Educational Services Website");
+    formData.append(
+      "subject",
+      `New SES Inquiry [${selectedTopic}] from ${formState.name}`
+    );
+    formData.append("inquiry_topic", selectedTopic);
+    formData.append("website_url", websiteUrl);
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setStatus({ submitting: false, submitted: true, error: "" });
+        setFormState({ name: "", email: "", message: "" });
+      } else {
+        setStatus({
+          submitting: false,
+          submitted: false,
+          error: data.message || "Failed to send inquiry. Please try again.",
+        });
+      }
+    } catch (err) {
+      setStatus({
+        submitting: false,
+        submitted: false,
+        error: "Network error. Please check your connection and try again.",
+      });
+    }
   };
 
   return (
@@ -230,44 +277,63 @@ function Contact() {
               ))}
             </div>
 
-            {submitted && (
+            {status.submitted && (
               <div className="ses-mcnt-notice" role="status">
                 <FaCheckCircle size={14} />
                 <span>
-                  Inquiry noted under <strong>{selectedTopic}</strong>. We will
+                  Inquiry sent under <strong>{selectedTopic}</strong>. We will
                   follow up soon.
                 </span>
+              </div>
+            )}
+
+            {status.error && (
+              <div className="ses-mcnt-notice ses-mcnt-notice-error" role="alert">
+                <FaExclamationCircle size={14} />
+                <span>{status.error}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="ses-mcnt-form">
               <input
                 type="text"
+                name="name"
                 placeholder="Your Name"
                 value={formState.name}
                 onChange={handleChange("name")}
                 required
+                disabled={status.submitting}
                 className="ses-mcnt-input"
               />
               <input
                 type="email"
+                name="email"
                 placeholder="Your Email"
                 value={formState.email}
                 onChange={handleChange("email")}
                 required
+                disabled={status.submitting}
                 className="ses-mcnt-input"
               />
               <textarea
                 rows="4"
+                name="message"
                 placeholder="Your Message"
                 value={formState.message}
                 onChange={handleChange("message")}
                 required
+                disabled={status.submitting}
                 className="ses-mcnt-input ses-mcnt-textarea"
               />
-              <button type="submit" className="ses-mcnt-submit-btn">
+              <button
+                type="submit"
+                disabled={status.submitting}
+                className="ses-mcnt-submit-btn"
+              >
                 <FaPaperPlane size={13} />
-                <span>Send Message</span>
+                <span>
+                  {status.submitting ? "Sending..." : "Send Message"}
+                </span>
               </button>
             </form>
           </div>
@@ -616,9 +682,14 @@ function Contact() {
           border-radius: 12px;
           background: rgba(255, 255, 255, 0.9);
           border: 1px solid rgba(255, 102, 0, 0.34);
-          color: #9e2418;
+          color: #1b6e35;
           font-size: 0.82rem;
           margin-bottom: 12px;
+        }
+
+        .ses-mcnt-notice-error {
+          border-color: rgba(211, 47, 47, 0.45);
+          color: #b71c1c;
         }
 
         .ses-mcnt-form {
@@ -646,6 +717,11 @@ function Contact() {
           box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.14);
         }
 
+        .ses-mcnt-input:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+        }
+
         .ses-mcnt-textarea {
           resize: vertical;
           min-height: 104px;
@@ -668,6 +744,11 @@ function Contact() {
           text-transform: uppercase;
           cursor: pointer;
           box-shadow: 0 8px 20px rgba(211, 47, 47, 0.24);
+        }
+
+        .ses-mcnt-submit-btn:disabled {
+          opacity: 0.75;
+          cursor: not-allowed;
         }
 
         .ses-mcnt-loc-list {
