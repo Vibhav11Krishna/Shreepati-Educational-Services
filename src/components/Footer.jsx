@@ -63,9 +63,9 @@ const socialChannels = [
 ];
 
 const legalLinks = [
-  { name: "Privacy Policy", link: "/#" },
-  { name: "Terms of Service", link: "/#" },
-  { name: "Cookies Policy", link: "/#" },
+  { name: "Privacy Policy", link: "/privacy-policy" },
+  { name: "Terms of Service", link: "/terms-of-service" },
+  { name: "Cookies Policy", link: "/cookies-policy" },
 ];
 
 function SesLogoMark() {

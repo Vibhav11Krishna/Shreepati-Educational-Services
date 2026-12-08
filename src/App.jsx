@@ -14,7 +14,10 @@ import OfficeShowcase from "./components/OfficeShowcase";
 import Blogspage from "./components/Blogspage";
 import Allinsights from "./components/Allinsights";
 import KnowledgeVideoSection from "./components/KnowledgeVideoSection";
-import AllKnowledgeVideos from "./components/AllKnowledgeVideos"; 
+import AllKnowledgeVideos from "./components/AllKnowledgeVideos";
+import PrivacyPolicy from "./components/PrivacyPolicy";
+import TermsOfService from "./components/TermsOfService";
+import CookiesPolicy from "./components/CookiesPolicy";
 
 /* AUTH */
 import Login from "./pages/Login";
@@ -86,6 +89,46 @@ import Chatbot from "./Chatbot/Chatbot";
 /* ASSETS */
 import logo from "./assets/logo-2.png";
 
+function DesktopSite({ openLogin }) {
+  return (
+    <>
+      <DekstopNavbar openLogin={openLogin} />
+      <main>
+        <Home />
+        <OfficeShowcase />
+        <About />
+        <Services />
+        <Projects />
+        <Blogspage />
+        <Partners />
+        <KnowledgeVideoSection />
+        <Contact />
+      </main>
+      <Footer openLogin={openLogin} />
+    </>
+  );
+}
+
+function MobileSite({ openLogin }) {
+  return (
+    <>
+      <MNavbar openLogin={openLogin} />
+      <main>
+        <MHome />
+        <MOfficeShowcase />
+        <MAbout />
+        <MServices />
+        <MProjects />
+        <MBlogspage />
+        <MPartners />
+        <MKnowledgeVideoSection />
+        <MContact />
+      </main>
+      <MFooter openLogin={openLogin} />
+    </>
+  );
+}
+
 function App() {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -101,46 +144,9 @@ function App() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const DesktopSite = () => (
-    <>
-      <DekstopNavbar openLogin={handleOpenLogin} />
-      <main>
-        <Home />
-        <OfficeShowcase />
-       
-        <About />
-        <Services />
-        <Projects />
-        <Blogspage />
-        <Partners />
-        <KnowledgeVideoSection />
-        <Contact />
-      </main>
-      <Footer />
-    </>
-  );
-
-  const MobileSite = () => (
-    <>
-      <MNavbar openLogin={handleOpenLogin} />
-      <main>
-        <MHome />
-        <MOfficeShowcase />
-        <MAbout />
-        <MServices />
-        <MProjects />
-        <MBlogspage />
-        <MPartners />
-        <MKnowledgeVideoSection />
-        <MContact />
-      </main>
-      <MFooter />
-    </>
-  );
-
   return (
     <Router>
-      {/* 🔥 SCROLL FIX */}
+      {/* SCROLL FIX */}
       <ScrollToTop />
 
       <div className={`app-wrapper ${loginOpen ? "blur-active" : ""}`}>
@@ -148,12 +154,50 @@ function App() {
           {/* HOME */}
           <Route
             path="/"
-            element={isMobile ? <MobileSite /> : <DesktopSite />}
+            element={
+              isMobile ? (
+                <MobileSite openLogin={handleOpenLogin} />
+              ) : (
+                <DesktopSite openLogin={handleOpenLogin} />
+              )
+            }
           />
-{/* Add this inside your <Routes> tag */}
-<Route path="/Allinsights" element={<Allinsights />} />
+
+          {/* INSIGHTS & KNOWLEDGE HUB */}
+          <Route
+            path="/Allinsights"
+            element={<Allinsights openLogin={handleOpenLogin} />}
+          />
+          <Route
+            path="/all-knowledge-videos"
+            element={<AllKnowledgeVideos openLogin={handleOpenLogin} />}
+          />
+
+          {/* POLICY PAGES */}
+          <Route
+            path="/privacy-policy"
+            element={<PrivacyPolicy openLogin={handleOpenLogin} />}
+          />
+          <Route
+            path="/terms-of-service"
+            element={<TermsOfService openLogin={handleOpenLogin} />}
+          />
+          <Route
+            path="/cookies-policy"
+            element={<CookiesPolicy openLogin={handleOpenLogin} />}
+          />
+
           {/* AUTH */}
-          <Route path="/signup" element={isMobile ? <MSignUp /> : <SignUp />} />
+          <Route
+            path="/signup"
+            element={
+              isMobile ? (
+                <MSignUp openLogin={handleOpenLogin} />
+              ) : (
+                <SignUp openLogin={handleOpenLogin} />
+              )
+            }
+          />
 
           {/* SERVICE PAGES */}
           <Route path="/collaboration" element={<Collaboration />} />
@@ -198,14 +242,7 @@ function App() {
           <Route path="/blogs/blog28" element={<Blog28 />} />
           <Route path="/blogs/blog29" element={<Blog29 />} />
           <Route path="/blogs/blog30" element={<Blog30 />} />
-
-          {/* VIEW ALL KNOWLEDGE VIDEOS */}
-          <Route
-            path="/all-knowledge-videos"
-            element={<AllKnowledgeVideos />}
-          />
         </Routes>
-        
       </div>
 
       {/* LOGIN OVERLAY */}
@@ -217,8 +254,10 @@ function App() {
         ))}
 
       {/* CHATBOT BUTTON */}
-      <div
+      <button
+        type="button"
         onClick={toggleChat}
+        aria-label="Toggle Assistant Chat"
         style={{
           position: "fixed",
           bottom: "20px",
@@ -227,6 +266,7 @@ function App() {
           height: "70px",
           borderRadius: "15px",
           backgroundColor: "#fef8f4ff",
+          border: "none",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -238,9 +278,9 @@ function App() {
         <img
           src={logo}
           alt="Shreepati Logo"
-          style={{ width: "100px", height: "60px" }}
+          style={{ width: "100px", height: "60px", objectFit: "contain" }}
         />
-      </div>
+      </button>
 
       {/* CHATBOT WINDOW */}
       {chatOpen && <Chatbot />}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { animateScroll as scroll } from "react-scroll";
 import { FiMenu, FiX } from "react-icons/fi";
 
@@ -16,10 +17,24 @@ const sections = [
   { id: "contact", label: "Contact" },
 ];
 
+const scrollToSectionById = (id) => {
+  const targetEl = document.getElementById(id);
+  if (!targetEl) return;
+
+  const topPos = targetEl.getBoundingClientRect().top + window.pageYOffset - 76;
+  scroll.scrollTo(Math.max(0, topPos), {
+    duration: 500,
+    smooth: true,
+  });
+};
+
 const Navbar = ({ openLogin }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [logoError, setLogoError] = useState(false);
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -42,20 +57,21 @@ const Navbar = ({ openLogin }) => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
   const toggleMenu = () => setMenuOpen((prev) => !prev);
 
   const closeMenuAndScroll = (id) => {
     setMenuOpen(false);
-    const targetEl = document.getElementById(id);
-    if (!targetEl) return;
 
-    const topPos =
-      targetEl.getBoundingClientRect().top + window.pageYOffset - 76;
+    if (location.pathname !== "/") {
+      navigate("/", { state: { scrollTo: id } });
+      return;
+    }
 
-    scroll.scrollTo(Math.max(0, topPos), {
-      duration: 500,
-      smooth: true,
-    });
+    scrollToSectionById(id);
   };
 
   return (
@@ -127,7 +143,9 @@ const Navbar = ({ openLogin }) => {
             type="button"
             onClick={() => {
               setMenuOpen(false);
-              openLogin();
+              if (typeof openLogin === "function") {
+                openLogin();
+              }
             }}
             className="ses-mnav-login-btn"
           >
